@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IoT-Based Smart Inventory Management System — Interactive Presentation</title>
+<meta name="description" content="Interactive presentation: automatic potentiometer counting using an ESP32, load cell and HX711. Shinas Vocational College, Electronics Department.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="viewport">
+<main id="stage" aria-live="polite">
+
+<!-- =====================================================================
+     01 · COVER
+     ===================================================================== -->
+<section class="slide s-cover dark" data-title="Project Cover">
+  <div class="cover-3d viewer-host" data-viewer="cover" style="background:transparent;border:0;border-radius:0">
+    <div class="loading3d">Loading 3D model…</div>
+  </div>
+  <div class="cover-txt">
+    <div class="inst rv" style="--d:0"><i></i>Shinas Vocational College · Department of Electronics</div>
+    <h1 class="rv" style="--d:1">IoT-Based <span class="hl">Smart Inventory</span> Management System</h1>
+    <div class="sub rv" style="--d:2">Automatic Potentiometer Counting Using ESP32</div>
+    <div class="cover-meta rv" style="--d:3">
+      <div class="chip"><small>Sensing</small>Load cell + HX711</div>
+      <div class="chip"><small>Controller</small>ESP32-WROOM-32</div>
+      <div class="chip"><small>Output</small>OLED + Wi-Fi dashboard</div>
+    </div>
+  </div>
+  <div class="cover-status rv" style="--d:4"><span class="badge navy" style="background:rgba(34,211,238,.12);border-color:rgba(34,211,238,.35);color:#9eeefb">Project proposal · 3D concept model — prototype not yet built</span></div>
+  <div class="cover-hint rv" style="--d:5">Drag to rotate · <kbd>→</kbd> next · <kbd>F</kbd> full screen</div>
+</section>
+
+<!-- =====================================================================
+     02 · PROBLEM
+     ===================================================================== -->
+<section class="slide" data-title="Problem Statement">
+  <div class="s-head">
+    <div>
+      <div class="kicker"><span class="num">02</span>Problem statement</div>
+      <h2 class="s-title">Counting parts by hand is <span class="hl">slow</span> and <span class="hl">error-prone</span></h2>
+    </div>
+  </div>
+  <div class="vs">
+    <div class="vs-col manual rv" style="--d:1">
+      <button class="btn-ghost vs-replay" data-act="replay-vs"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg>Replay</button>
+      <div class="tag">Traditional</div>
+      <h3>Manual counting</h3>
+      <div class="vs-stage">
+        <div class="tray" id="trayManual"><div class="scan-line"></div></div>
+        <div class="vs-readout">
+          <div class="big" id="manualCount">0</div>
+          <div class="lbl">counted by hand</div>
+          <div class="time" id="manualTime">00:00</div>
+        </div>
+      </div>
+      <div class="vs-list">
+        <div><i>✕</i>Takes time every session</div>
+        <div><i>✕</i>Easy to miscount</div>
+        <div><i>✕</i>Low stock noticed too late</div>
+        <div><i>✕</i>No records of usage</div>
+      </div>
+    </div>
+    <div class="vs-mid rv" style="--d:2"><span>VS</span></div>
+    <div class="vs-col smart rv" style="--d:3">
+      <div class="tag">Proposed</div>
+      <h3>Automatic smart monitoring</h3>
+      <div class="vs-stage">
+        <div class="tray" id="traySmart"></div>
+        <div class="vs-readout">
+          <div class="big" id="smartCount">20</div>
+          <div class="lbl">measured by weight</div>
+          <div class="time">≈ 1–3 s update*</div>
+        </div>
+      </div>
+      <div class="vs-list">
+        <div><i>✓</i>Count updates automatically</div>
+        <div><i>✓</i>Same method every time</div>
+        <div><i>✓</i>Low-stock warning</div>
+        <div><i>✓</i>Wi-Fi dashboard &amp; log</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot-note">*Target update time from the proposal — to be confirmed by testing after the prototype is built.</div>
+</section>
+
+<!-- =====================================================================
+     03 · IDEA
+     ===================================================================== -->
+<section class="slide" data-title="Project Idea">
+  <div class="s-head" style="margin-bottom:30px">
+    <div>
+      <div class="kicker"><span class="num">03</span>Project idea</div>
+      <h2 class="s-title">Let the <span class="hl">weight</span> do the counting</h2>
+      <p class="s-sub">Every potentiometer in the bin is identical, so each piece adds the same weight. A change in weight tells the system how many were removed or returned.</p>
+    </div>
+  </div>
+  <div class="idea">
+    <div class="idea-visual rv" style="--d:1">
+      <svg id="ideaSvg" viewBox="0 0 760 640" aria-label="Animated idea illustration"></svg>
+    </div>
+    <div class="idea-steps">
+      <div class="idea-toggle rv" style="--d:2">
+        <div class="seg" id="ideaMode"><button class="on" data-mode="remove">Remove a part</button><button data-mode="return">Return a part</button></div>
+      </div>
+      <div class="idea-step rv" style="--d:3" data-step="0">
+        <div class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V6a2 2 0 0 1 4 0v4"/><path d="M11 10V4a2 2 0 0 1 4 0v6"/><path d="M15 10V6a2 2 0 0 1 4 0v8a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.4L3 14a2 2 0 0 1 3.4-2L7 13"/></svg></div>
+        <div><h4 data-t="remove">A student takes a potentiometer</h4><h4 data-t="return" hidden>A student returns a potentiometer</h4><p>No button, no scanning — just use the bin normally.</p></div>
+      </div>
+      <div class="idea-step rv" style="--d:4" data-step="1">
+        <div class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-3 7a4 4 0 0 0 6 0z"/><path d="M19 7l-3 7a4 4 0 0 0 6 0z"/></svg></div>
+        <div><h4><span data-t="remove">Weight decreases by one unit</span><span data-t="return" hidden>Weight increases by one unit</span></h4><p>The load cell under the platform senses the change; the HX711 converts it to a digital value.</p></div>
+      </div>
+      <div class="idea-step rv" style="--d:5" data-step="2">
+        <div class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg></div>
+        <div><h4>ESP32 calculates the new quantity</h4><p>Quantity = net weight ÷ weight of one piece, rounded to a whole number.</p></div>
+      </div>
+      <div class="idea-step rv" style="--d:6" data-step="3">
+        <div class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M6 13l3-3 3 2 4-4"/></svg></div>
+        <div><h4>OLED &amp; dashboard update</h4><p>The new count is shown locally and on a Wi-Fi web page, with a low-stock warning.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     04 · OBJECTIVES
+     ===================================================================== -->
+<section class="slide" data-title="Project Objectives">
+  <div class="s-head">
+    <div>
+      <div class="kicker"><span class="num">04</span>Project objectives</div>
+      <h2 class="s-title">What the project aims to <span class="hl">achieve</span></h2>
+    </div>
+  </div>
+  <div class="obj-grid">
+    <div class="obj rv" style="--d:1"><span class="idx">01</span>
+      <div class="ico"><svg viewBox="0 0 64 64"><path class="draw" d="M10 50h44"/><path class="draw" d="M16 50V34h32v16"/><path class="draw" d="M22 34v-8h20v8"/><circle class="draw" cx="32" cy="18" r="6"/><path class="draw" d="M32 24v2"/></svg></div>
+      <h4>Build a portable prototype</h4><p>A single-bin weighing station built around an ESP32 that the workshop already has.</p></div>
+    <div class="obj rv" style="--d:2"><span class="idx">02</span>
+      <div class="ico"><svg viewBox="0 0 64 64"><path class="draw" d="M14 42l10-10 8 8 18-18"/><path class="draw" d="M40 22h10v10"/><path class="draw" d="M10 54h44"/></svg></div>
+      <h4>Detect removal &amp; return</h4><p>Automatically count identical 10 kΩ potentiometers from their total weight.</p></div>
+    <div class="obj rv" style="--d:3"><span class="idx">03</span>
+      <div class="ico"><svg viewBox="0 0 64 64"><rect class="draw" x="8" y="14" width="48" height="30" rx="4"/><path class="draw" d="M24 54h16M32 44v10"/><path class="draw pulse" d="M18 29h6l3-6 5 12 3-6h11"/></svg></div>
+      <h4>Show the count live</h4><p>Display the quantity and weight on a 0.96″ OLED screen on the device.</p></div>
+    <div class="obj rv" style="--d:4"><span class="idx">04</span>
+      <div class="ico"><svg viewBox="0 0 64 64"><path class="draw" d="M32 10L6 54h52z"/><path class="draw" d="M32 26v14"/><circle class="draw pulse" cx="32" cy="46" r="1.6"/></svg></div>
+      <h4>Warn on low stock</h4><p>Give a clear alert when the quantity reaches 5 pieces or fewer (adjustable).</p></div>
+    <div class="obj rv" style="--d:5"><span class="idx">05</span>
+      <div class="ico"><svg viewBox="0 0 64 64"><path class="draw" d="M8 26a34 34 0 0 1 48 0"/><path class="draw" d="M16 34a22 22 0 0 1 32 0"/><path class="draw" d="M24 42a10 10 0 0 1 16 0"/><circle class="draw pulse" cx="32" cy="50" r="2.5"/></svg></div>
+      <h4>Provide a Wi-Fi dashboard</h4><p>Serve a simple local web page with stock level, status and an activity log.</p></div>
+    <div class="obj rv" style="--d:6"><span class="idx">06</span>
+      <div class="ico"><svg viewBox="0 0 64 64"><circle class="draw" cx="32" cy="32" r="22"/><circle class="draw" cx="32" cy="32" r="13"/><circle class="draw pulse" cx="32" cy="32" r="4"/><path class="draw" d="M32 4v8M32 52v8M4 32h8M52 32h8"/></svg></div>
+      <h4>Evaluate accuracy</h4><p>Test counting accuracy, repeatability and response time with controlled trials.</p></div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     05 · HARDWARE COMPONENTS
+     ===================================================================== -->
+<section class="slide" data-title="Hardware Components">
+  <div class="s-head" style="margin-bottom:30px">
+    <div>
+      <div class="kicker"><span class="num">05</span>Hardware components</div>
+      <h2 class="s-title">Select a component to <span class="hl">explore</span> it</h2>
+    </div>
+    <span class="badge">Real product photographs (HX711: illustration) · credits on slide 18</span>
+  </div>
+  <div class="comp">
+    <div class="comp-grid" id="compGrid"></div>
+    <div class="comp-detail" id="compDetail">
+      <div class="comp-photo"><img id="compImg" alt=""><span class="credit" id="compCredit"></span></div>
+      <div class="comp-info">
+        <h3><span id="compName"></span><span class="badge" id="compQty"></span></h3>
+        <div><div class="k">Function</div><p id="compFunc"></p></div>
+        <div><div class="k">Basic specifications</div><ul id="compSpecs"></ul></div>
+        <div class="role"><b>Role in this project: </b><span id="compRole"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     06 · BLOCK DIAGRAM
+     ===================================================================== -->
+<section class="slide" data-title="Block Diagram">
+  <div class="s-head">
+    <div>
+      <div class="kicker"><span class="num">06</span>Block diagram</div>
+      <h2 class="s-title">From <span class="hl">weight</span> to <span class="hl">information</span></h2>
+    </div>
+    <span class="badge">Click any block for details</span>
+  </div>
+  <div class="diagram-wrap rv" style="--d:1">
+    <svg id="blockSvg" viewBox="0 0 1700 700"></svg>
+    <div class="blk-info" id="blkInfo"><b>Signal flow</b><span>Weight on the platform bends the load cell → a tiny voltage → amplified and digitised by the HX711 → processed by the ESP32 → shown on the OLED and the Wi-Fi dashboard.</span></div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     07 · WORKING PRINCIPLE
+     ===================================================================== -->
+<section class="slide" data-title="Working Principle">
+  <div class="s-head" style="margin-bottom:34px">
+    <div>
+      <div class="kicker"><span class="num">07</span>Working principle</div>
+      <h2 class="s-title">How weight becomes a <span class="hl">quantity</span></h2>
+    </div>
+  </div>
+  <div class="wp">
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <div class="formula rv" style="--d:1">
+        <div class="eq">Net weight = Gross − Tare</div>
+        <div class="eq" style="margin-top:10px">Quantity = round<span class="frac"><span>Net weight</span><span>Weight of one piece</span></span></div>
+        <div class="small">Tare = the empty box and platform (removed by taring). The result is rounded to the nearest whole number and never allowed to go below zero.</div>
+      </div>
+      <div class="scale-viz rv" style="--d:2">
+        <div class="cell" id="wpW"><div class="lbl">Net weight</div><div class="val"><span>100</span><small>g</small></div></div>
+        <div class="cell" id="wpQ"><div class="lbl">Quantity</div><div class="val"><span>20</span><small>pcs</small></div></div>
+      </div>
+      <div class="ctrl-row rv" style="--d:3">
+        <button class="btn primary" data-wp="-1">− Remove one</button>
+        <button class="btn line" data-wp="+1">+ Return one</button>
+        <button class="btn line" data-wp="reset">Reset to 20</button>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:22px">
+      <div class="card rv" style="--d:2;padding:26px 30px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:30px">Illustrative example</h3><span class="badge warn">Assumed: 5 g per piece</span></div>
+        <table class="ex-table" id="wpTable">
+          <thead><tr><th>Event</th><th>Net weight</th><th>Calculation</th><th>Quantity</th></tr></thead>
+          <tbody>
+            <tr data-q="20"><td>Initial stock</td><td class="m">100 g</td><td class="m">100 ÷ 5</td><td>20</td></tr>
+            <tr data-q="19"><td>Remove one</td><td class="m">95 g</td><td class="m">95 ÷ 5</td><td>19</td></tr>
+            <tr data-q="17"><td>Remove two more</td><td class="m">85 g</td><td class="m">85 ÷ 5</td><td>17</td></tr>
+            <tr data-q="18"><td>Return one</td><td class="m">90 g</td><td class="m">90 ÷ 5</td><td>18</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note rv" style="--d:3"><span class="ic">!</span><div><b>5 g is an assumed value for illustration only.</b> The real mean weight of one potentiometer must be measured during calibration — for example, weigh 10 identical pieces and divide by 10. For reliable rounding, the total measurement error must stay below half the weight of one piece.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     08 · INTERACTIVE SIMULATION  (main feature)
+     ===================================================================== -->
+<section class="slide s-sim" data-title="Interactive Simulation">
+  <div class="s-head">
+    <div>
+      <div class="kicker"><span class="num">08</span>Interactive project simulation</div>
+      <h2 class="s-title">Virtual prototype — <span class="hl">try it</span></h2>
+    </div>
+    <span class="badge warn">Simulation of the proposed design · assumed 5 g per piece</span>
+  </div>
+  <div class="sim">
+    <div class="viewer-host" data-viewer="sim">
+      <div class="loading3d">Loading 3D model…</div>
+      <div class="hud"><span class="badge navy" id="hudPower">● SYSTEM ON</span><span class="badge" id="hudInBox">20 in box</span></div>
+      <div class="tools">
+        <button class="icon-btn" data-cam="sim" title="Reset camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg></button>
+        <button class="icon-btn" data-cam="oled" title="Zoom to OLED"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h6M7 14h3"/></svg></button>
+        <button class="icon-btn" data-cam="top" title="Look into the box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+      <div class="help"><span><b>Click a part</b> in the bin → take it out</span><span><b>Click a part</b> on the mat → return it</span><span><b>Click the power bank</b> → on / off</span><span><b>Drag</b> rotate · <b>Scroll</b> zoom</span></div>
+    </div>
+    <div class="panel">
+      <div class="power-row">
+        <button class="switch on" id="pwrSwitch" role="switch" aria-checked="true"><span>System power<small id="pwrHint">5 V power bank → ESP32 USB</small></span><span class="tg"></span></button>
+      </div>
+      <div class="oled-card">
+        <div class="l"><span>OLED SSD1306 · 128×64</span><span id="oledState">LIVE</span></div>
+        <div class="oled-bezel"><canvas id="oledPanel" width="512" height="256"></canvas></div>
+      </div>
+      <div class="kpis">
+        <div class="kpi dark" id="kpiQty"><div class="l">Available</div><div class="v"><span id="vQty">20</span><small>pcs</small></div></div>
+        <div class="kpi" id="kpiRem"><div class="l">Removed</div><div class="v"><span id="vRem">0</span><small>pcs</small></div></div>
+        <div class="kpi"><div class="l">Net weight <span class="stab" id="vStab">Stable</span></div><div class="v"><span id="vW">100.0</span><small>g</small></div><div class="bar-cap" style="margin-top:6px"><i id="vBar"></i></div></div>
+      </div>
+      <div class="alert-low" id="lowAlert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L2 21h20z"/><path d="M12 10v5M12 18h.01"/></svg><span id="lowAlertTxt">LOW STOCK — 5 or fewer left. Please restock.</span></div>
+      <div class="ctrl">
+        <button class="btn primary" data-sim="rem1">− Remove 1 Component</button>
+        <button class="btn primary" data-sim="rem5">− Remove 5 Components</button>
+        <button class="btn cyan" data-sim="ret1">+ Return 1 Component</button>
+        <button class="btn cyan" data-sim="ret5">+ Return 5 Components</button>
+        <button class="btn line full" data-sim="reset">↺ Reset simulation (20 pieces, system on)</button>
+      </div>
+      <div class="sim-disclaimer">Values are calculated by the simulation, not measured by real hardware. The count updates only after the reading is stable, as in the proposed firmware.</div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     09 · CIRCUIT DIAGRAM
+     ===================================================================== -->
+<section class="slide s-sim" data-title="Circuit Diagram">
+  <div class="s-head">
+    <div>
+      <div class="kicker"><span class="num">09</span>Circuit diagram</div>
+      <h2 class="s-title">Proposed <span class="hl">electrical connections</span></h2>
+    </div>
+    <span class="badge">All modules on 3.3 V logic · click a row to highlight</span>
+  </div>
+  <div class="circ">
+    <div class="schem" id="schemHost"><svg id="schemSvg" viewBox="0 0 1300 790"></svg></div>
+    <div class="side-stack">
+      <div class="card" style="padding:16px 18px">
+        <table class="pin-table" id="pinTable"></table>
+      </div>
+      <div class="note" style="font-size:16px;padding:12px 16px;line-height:1.4"><span class="ic">!</span><div><b>Verify the load-cell wire colours</b> on the manufacturer's datasheet — red/black/green/white is common, not universal. Use 3.3 V-compatible modules. Power off before wiring.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     10 · WIRING DIAGRAM
+     ===================================================================== -->
+<section class="slide s-sim" data-title="Wiring Diagram">
+  <div class="s-head">
+    <div>
+      <div class="kicker"><span class="num">10</span>Wiring diagram</div>
+      <h2 class="s-title">Breadboard <span class="hl">wiring view</span></h2>
+    </div>
+    <div class="legend" id="wireLegend"></div>
+  </div>
+  <div class="circ">
+    <div class="wiring-host" id="wiringHost">
+      <div class="zoom-ctl">
+        <button class="icon-btn" data-zoom="in" title="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="icon-btn" data-zoom="out" title="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+        <button class="icon-btn" data-zoom="reset" title="Fit to view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </div>
+      <span class="badge zoom-lvl" id="zoomLvl">100%</span>
+      <svg id="wiringSvg" viewBox="0 0 1300 790"></svg>
+    </div>
+    <div class="side-stack">
+      <div class="card" style="padding:16px 18px">
+        <table class="pin-table" id="wireTable"></table>
+      </div>
+      <div class="note info" style="font-size:15px;padding:12px 16px;line-height:1.4"><span class="ic">i</span><div>Pin positions follow the common <b>30-pin ESP32 DevKit V1</b>, <b>green HX711</b> module and <b>4-pin SSD1306 (GND-VCC-SCL-SDA)</b>. Some boards differ — always follow the labels printed on your module. Scroll / + − to zoom, drag to pan.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     11 · FLOWCHART
+     ===================================================================== -->
+<section class="slide s-sim" data-title="Flowchart">
+  <div class="s-head">
+    <div>
+      <div class="kicker"><span class="num">11</span>Software flowchart</div>
+      <h2 class="s-title">Proposed <span class="hl">firmware logic</span></h2>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 520px;gap:28px;height:745px">
+    <div class="diagram-wrap" style="height:100%"><svg id="flowSvg" viewBox="0 0 1180 790"></svg></div>
+    <div class="fc-side">
+      <div class="fc-explain" id="fcExplain"><div class="step">STEP 1 / 11</div><h4>Start</h4><p>Power is applied from the power bank through the ESP32 USB port.</p></div>
+      <div class="ctrl-row">
+        <button class="btn primary" id="fcPlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg><span>Pause</span></button>
+        <button class="btn line" id="fcStep">Next step →</button>
+        <button class="btn line" id="fcScenario" title="Toggle the simulated reading">Scenario: normal</button>
+      </div>
+      <div class="note info" style="font-size:18px"><span class="ic">i</span><div>Wi-Fi problems must <b>not</b> stop local counting — the OLED keeps working and Wi-Fi reconnects in the background. A loaded bin is <b>never</b> auto-tared at start-up; the saved calibration is used instead.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     12 · FINAL PROTOTYPE DESIGN (3D)
+     ===================================================================== -->
+<section class="slide s-sim" data-title="Final Prototype Design">
+  <div class="s-head">
+    <div>
+      <div class="kicker"><span class="num">12</span>Final prototype design</div>
+      <h2 class="s-title">3D <span class="hl">engineering concept</span></h2>
+    </div>
+    <span class="badge warn">Concept visualisation · dimensions are proposals, not cutting drawings</span>
+  </div>
+  <div class="design">
+    <div class="viewer-host" data-viewer="design">
+      <div class="loading3d">Loading 3D model…</div>
+      <div class="hud"><span class="badge navy" id="designMode">Isometric view</span></div>
+      <div class="labels3d" id="labels3d"></div>
+    </div>
+    <div class="design-side">
+      <div class="views" id="viewBtns">
+        <button class="btn line" data-view="front">Front</button>
+        <button class="btn line" data-view="side">Side</button>
+        <button class="btn line on" data-view="iso">Isometric</button>
+        <button class="btn line" data-view="top">Top</button>
+      </div>
+      <div class="views">
+        <button class="btn primary" id="btnExplode" style="flex:1">Exploded view</button>
+        <button class="btn line" id="btnLabels">Labels: on</button>
+        <button class="btn line" id="btnSpin" title="Auto-rotate">⟳</button>
+      </div>
+      <ul class="spec-list" id="specList">
+        <li data-part="box"><i>1</i><div><b>Transparent acrylic bin</b>15 × 12 × 8 cm, 3 mm acrylic, holds 20 potentiometers</div></li>
+        <li data-part="platform"><i>2</i><div><b>Floating weighing platform</b>16 × 13 cm, 5 mm acrylic — 3 mm gap all round</div></li>
+        <li data-part="loadcell"><i>3</i><div><b>Bar load cell (Z-mount)</b>Fixed end on a spacer to the base; free end carries the platform</div></li>
+        <li data-part="enclosure"><i>4</i><div><b>Transparent lower enclosure</b>≈ 18 × 15 × 5.5 cm, fixed — never touches the platform</div></li>
+        <li data-part="electronics"><i>5</i><div><b>ESP32 + HX711 inside</b>On standoffs, short tidy wires, cable exits from the fixed end</div></li>
+        <li data-part="oled"><i>6</i><div><b>Front-mounted OLED</b>Visible through the front panel</div></li>
+        <li data-part="power"><i>7</i><div><b>Power bank inside</b>5 V USB to the ESP32 — click it in 3D to switch on/off</div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     13 · DASHBOARD
+     ===================================================================== -->
+<section class="slide s-sim" data-title="Smart Inventory Dashboard">
+  <div class="s-head">
+    <div>
+      <div class="kicker"><span class="num">13</span>Smart inventory dashboard</div>
+      <h2 class="s-title">Wi-Fi <span class="hl">dashboard</span> concept</h2>
+    </div>
+    <span class="badge warn">Synchronised with the simulation on slide 8</span>
+  </div>
+  <div class="browser">
+    <div class="browser-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>http://smart-inventory.local/ &nbsp;·&nbsp; local network page served by the ESP32 (proposed)</div></div>
+    <div class="sim-ribbon">Simulated dashboard — demonstration data, not a live hardware connection</div>
+    <div class="dash">
+      <div class="dash-head">
+        <h3><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0094b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Workshop Stock · Bin A1</h3>
+        <div class="dev"><span class="badge ok" id="dDev">● Device online (simulated)</span><span class="badge" id="dUpd">Updated just now</span></div>
+      </div>
+      <div class="tile"><div class="l">Component</div><div class="v" style="font-size:30px;margin-top:12px">Potentiometer 10 kΩ</div><div class="d">Rotary, 16 mm · capacity 20 pcs</div></div>
+      <div class="tile"><div class="l">Available quantity</div><div class="v"><span id="dQty">20</span><small>pcs</small></div><div class="d" id="dQtyPct">100 % of full stock</div></div>
+      <div class="tile"><div class="l">Removed quantity</div><div class="v"><span id="dRem">0</span><small>pcs</small></div><div class="d">since last reset</div></div>
+      <div class="tile"><div class="l">Current net weight</div><div class="v"><span id="dW">100.0</span><small>g</small></div><div class="d">assumed 5.0 g per piece</div></div>
+      <div class="dash-main">
+        <div class="tile status" id="dStatus"><div class="l">Stock status</div><div class="v"><i></i><span id="dStatusTxt">In stock</span></div></div>
+        <div class="notif" id="dNotif"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span id="dNotifTxt">No alerts. Stock is above the low-stock limit (5 pcs).</span></div>
+        <div class="tile chart-tile"><div class="l" style="display:flex;justify-content:space-between"><span>Quantity history (this session)</span><span style="letter-spacing:0;text-transform:none;font-weight:600">dashed line = low-stock limit</span></div><svg id="dChart" viewBox="0 0 760 210" preserveAspectRatio="none"></svg></div>
+      </div>
+      <div class="tile dash-log">
+        <div class="l" style="display:flex;justify-content:space-between;align-items:center"><span>Removal &amp; return activity log</span>
+          <span class="dash-ctrl"><button class="btn line" data-sim="rem1">− 1</button><button class="btn line" data-sim="ret1">+ 1</button><button class="btn line" data-sim="power">Power</button></span></div>
+        <div class="log-list" id="dLog"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     14 · COST
+     ===================================================================== -->
+<section class="slide" data-title="Project Cost">
+  <div class="s-head" style="margin-bottom:30px">
+    <div>
+      <div class="kicker"><span class="num">14</span>Project cost</div>
+      <h2 class="s-title">Estimated <span class="hl">budget</span> in Omani Rials</h2>
+    </div>
+    <span class="badge warn">All prices are planning estimates — not supplier quotations</span>
+  </div>
+  <div class="cost">
+    <div class="card rv" style="--d:1;padding:20px 30px">
+      <table class="cost-table">
+        <thead><tr><th>Item</th><th>Status</th><th></th><th class="num">Est. cost (OMR)</th></tr></thead>
+        <tbody id="costBody"></tbody>
+        <tfoot><tr><td>Estimated total</td><td></td><td></td><td class="num" id="costTotal"></td></tr></tfoot>
+      </table>
+    </div>
+    <div class="total-cards">
+      <div class="total a rv" style="--d:2"><div class="l">Estimated total</div><div class="v">14.80<small>OMR</small></div><p>Full cost if every item were bought new.</p></div>
+      <div class="total b rv" style="--d:3"><div class="l">Estimated additional cost</div><div class="v">7.30<small>OMR</small></div><p>When reusing equipment already available: ESP32, power bank, breadboard and jumper wires (3.00 + 3.00 + 1.50 = 7.50 OMR saved).</p></div>
+      <div class="note rv" style="--d:4;font-size:18px"><span class="ic">!</span><div>USB cable, screws, spacers, shipping and extra fabrication charges are excluded unless already available. Confirm prices and load-cell capacity before ordering.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     15 · IMPLEMENTATION & TESTING
+     ===================================================================== -->
+<section class="slide" data-title="Implementation and Testing">
+  <div class="s-head" style="margin-bottom:30px">
+    <div>
+      <div class="kicker"><span class="num">15</span>Implementation &amp; testing</div>
+      <h2 class="s-title">Implementation <span class="hl">plan</span></h2>
+    </div>
+    <span class="badge warn">Planned stages — no test results yet</span>
+  </div>
+  <div class="impl">
+    <div class="timeline" id="timeline">
+      <div class="tl rv" style="--d:1"><div class="n">1</div><div class="c"><b>Hardware assembly</b><span>Check pinouts, wire HX711 and OLED to the ESP32 on a breadboard.</span></div></div>
+      <div class="tl rv" style="--d:2"><div class="n">2</div><div class="c"><b>Load cell calibration</b><span>Tare the empty platform, use a known reference mass, save factor &amp; offset.</span></div></div>
+      <div class="tl rv" style="--d:3"><div class="n">3</div><div class="c"><b>Quantity calculation</b><span>Weigh 10 potentiometers → mean unit weight → rounded count.</span></div></div>
+      <div class="tl rv" style="--d:4"><div class="n">4</div><div class="c"><b>OLED integration</b><span>Show quantity, weight and low-stock status (I²C, GPIO 21/22).</span></div></div>
+      <div class="tl rv" style="--d:5"><div class="n">5</div><div class="c"><b>Wi-Fi dashboard development</b><span>Local web page with stock level, status and activity log.</span></div></div>
+      <div class="tl rv" style="--d:6"><div class="n">6</div><div class="c"><b>Acrylic enclosure fabrication</b><span>Cut bin, platform and base; keep the platform free-floating.</span></div></div>
+      <div class="tl rv" style="--d:7"><div class="n">7</div><div class="c"><b>Accuracy testing</b><span>Remove/return trials, different positions, restart and Wi-Fi-loss tests.</span></div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="cap-box rv" style="--d:3">
+        <h4>Choosing the load-cell capacity</h4>
+        <p style="margin:0 0 8px;font-size:19px;color:var(--ink-3);line-height:1.45">The cell carries the <b>total physical load</b> — platform + bin + parts. Taring hides it on the display but <b>does not remove it</b> from the cell. Adjust the example values:</p>
+        <div class="cap-row"><label>Acrylic platform<input type="range" id="capPlat" min="50" max="400" step="10" value="100"></label><output id="oPlat">100 g</output></div>
+        <div class="cap-row"><label>Storage bin<input type="range" id="capBox" min="50" max="400" step="10" value="150"></label><output id="oBox">150 g</output></div>
+        <div class="cap-row"><label>Parts (20 × unit weight)<input type="range" id="capUnit" min="2" max="20" step="0.5" value="5"></label><output id="oUnit">5.0 g</output></div>
+        <div class="cap-res">
+          <div><div class="l">Gross load</div><div class="v" id="rGross">350 g</div></div>
+          <div><div class="l">+25 % margin</div><div class="v" id="rMargin">438 g</div></div>
+          <div class="rec"><div class="l">Suggested cell</div><div class="v" id="rCell">500 g</div></div>
+        </div>
+      </div>
+      <div class="note rv" style="--d:4;font-size:19px"><span class="ic">!</span><div>The proposed <b>500 g</b> load cell is <b>preliminary</b>. If the real platform, bin and handling forces need more, use a <b>1 kg</b> cell — provided it can still detect a single potentiometer reliably.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     16 · FUTURE IMPROVEMENTS
+     ===================================================================== -->
+<section class="slide" data-title="Future Improvements">
+  <div class="s-head">
+    <div>
+      <div class="kicker"><span class="num">16</span>Future improvements</div>
+      <h2 class="s-title">From one bin to a <span class="hl">smart workshop</span></h2>
+    </div>
+  </div>
+  <div class="future">
+    <div class="future-map rv" style="--d:1"><svg id="futureSvg" viewBox="0 0 820 680"></svg></div>
+    <div class="fut-list">
+      <div class="fut rv" style="--d:2"><div class="i"><svg viewBox="0 0 24 24"><rect x="2" y="13" width="6" height="8" rx="1"/><rect x="9" y="13" width="6" height="8" rx="1"/><rect x="16" y="13" width="6" height="8" rx="1"/><path d="M5 13V9h14v4M12 9V4"/></svg></div><div><b>Multiple storage boxes</b><span>One load cell + HX711 per bin, shared ESP32 or one node per bin.</span></div></div>
+      <div class="fut rv" style="--d:3"><div class="i"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><circle cx="17.5" cy="6.5" r="3.5"/><path d="M14 21l3.5-7 3.5 7z"/><rect x="3" y="14" width="7" height="7" rx="3.5"/></svg></div><div><b>Different electronic components</b><span>Resistors, LEDs, ICs — each with its own calibrated unit weight.</span></div></div>
+      <div class="fut rv" style="--d:4"><div class="i"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4v6H7zM14 9h3M14 12h3M14 15h3"/></svg></div><div><b>RFID identification</b><span>Know which student or bin is involved in each transaction.</span></div></div>
+      <div class="fut rv" style="--d:5"><div class="i"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 17v-3M12 17v-6M16 17v-4"/></svg></div><div><b>Automatic inventory reports</b><span>Daily / weekly usage reports exported as CSV or PDF.</span></div></div>
+      <div class="fut rv" style="--d:6"><div class="i"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div><div><b>Stock notifications</b><span>E-mail or messaging alerts to the technician when stock is low.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     17 · CONCLUSION
+     ===================================================================== -->
+<section class="slide" data-title="Conclusion">
+  <div class="s-head">
+    <div>
+      <div class="kicker"><span class="num">17</span>Conclusion</div>
+      <h2 class="s-title">A simple, low-cost way to <span class="hl">know your stock</span></h2>
+    </div>
+  </div>
+  <div class="concl">
+    <div class="benefits">
+      <div class="benefit rv" style="--d:1"><div class="i"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><b>Saves time</b><span>No manual counting before practical sessions.</span></div>
+      <div class="benefit rv" style="--d:2"><div class="i"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div><b>Consistent counting</b><span>Same weight-based method every time.</span></div>
+      <div class="benefit rv" style="--d:3"><div class="i"><svg viewBox="0 0 24 24"><path d="M12 3L2 21h20z"/><path d="M12 10v5M12 18h.01"/></svg></div><b>Early warning</b><span>Low stock is visible before a class starts.</span></div>
+      <div class="benefit rv" style="--d:4"><div class="i"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><b>Low cost</b><span>≈ 7.30 OMR extra when reusing workshop equipment (estimate).</span></div>
+      <div class="benefit rv" style="--d:5"><div class="i"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><b>Visible learning tool</b><span>Transparent acrylic shows how the sensing works.</span></div>
+      <div class="benefit rv" style="--d:6"><div class="i"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/><path d="M12 8v8M8 12h8"/></svg></div><b>Expandable</b><span>Ready to grow into multiple bins and IoT reports.</span></div>
+    </div>
+    <div class="app-card rv" style="--d:3">
+      <span class="badge" style="align-self:flex-start;background:rgba(34,211,238,.14);border-color:rgba(34,211,238,.35);color:#9eeefb">Practical application</span>
+      <h3>In the electronics workshop</h3>
+      <ul>
+        <li>The technician sees at a glance how many 10 kΩ potentiometers are left.</li>
+        <li>Students learn sensors, ADCs, I²C, calibration and IoT in one real project.</li>
+        <li>The activity log shows when parts are taken and returned.</li>
+      </ul>
+      <p style="font-size:20px;border-top:1px solid rgba(255,255,255,.14);padding-top:18px">The main engineering challenge is reliable single-item detection. Final conclusions will be updated with measured results after the prototype is built and tested.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     18 · REFERENCES & QUESTIONS
+     ===================================================================== -->
+<section class="slide s-qa dark" data-title="References & Questions">
+  <div class="s-head" style="margin-bottom:34px">
+    <div>
+      <div class="kicker"><span class="num">18</span>References &amp; questions</div>
+    </div>
+  </div>
+  <div class="qa">
+    <div class="refs">
+      <div class="ref main rv" style="--d:1"><div class="i">GH</div><div><b>Original reference project — SmartShelf-ESP32</b><a href="https://github.com/Charan-Tj/SmartShelf-ESP32" target="_blank" rel="noopener">https://github.com/Charan-Tj/SmartShelf-ESP32</a><span class="d">Adapted here: one load cell instead of two, ESP32 + SSD1306 I²C OLED, measured potentiometer weight.</span></div></div>
+      <div class="ref rv" style="--d:2"><div class="i">01</div><div><b>Arduino-ESP32 documentation (Espressif)</b><a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/" target="_blank" rel="noopener">docs.espressif.com/projects/arduino-esp32</a></div></div>
+      <div class="ref rv" style="--d:3"><div class="i">02</div><div><b>HX711 Arduino library</b><a href="https://github.com/bogde/HX711" target="_blank" rel="noopener">github.com/bogde/HX711</a></div></div>
+      <div class="ref rv" style="--d:4"><div class="i">03</div><div><b>Adafruit SSD1306 &amp; GFX libraries</b><a href="https://github.com/adafruit/Adafruit_SSD1306" target="_blank" rel="noopener">github.com/adafruit/Adafruit_SSD1306</a></div></div>
+      <div class="ref rv" style="--d:5"><div class="i">04</div><div><b>Product photographs</b><span>Wikimedia Commons contributors — free licences, see credits</span></div></div>
+      <button class="btn credits-btn rv" style="--d:6" id="btnCredits">View image credits &amp; licences</button>
+    </div>
+    <div class="qa-hero">
+      <div class="q rv" style="--d:2">Q&amp;A</div>
+      <h2 class="rv" style="--d:3">Questions &amp; Discussion</h2>
+      <p class="rv" style="--d:4">Thank you for your attention. We welcome your questions, feedback and suggestions on the proposed design.</p>
+      <div class="thanks rv" style="--d:5"><span class="chip">Shinas Vocational College</span><span class="chip">Department of Electronics</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- chrome -->
+<div id="chrome">
+  <div class="bar">
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 32 32" fill="none" stroke="#67e8f9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h22"/><path d="M8 22V12h16v10"/><path d="M12 12V8h8v4"/><path d="M16 26v-4"/></svg></div>
+      <div class="brand-txt"><b>Smart Inventory System</b>Shinas Vocational College · Electronics</div>
+    </div>
+    <div class="progress">
+      <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+      <div class="progress-count" id="progCount">01 <span>/ 18</span></div>
+    </div>
+    <div class="nav">
+      <button id="btnHome" title="Home (first slide)  [Home]" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></button>
+      <button id="btnOverview" title="All slides  [O]" aria-label="All slides"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
+      <button id="btnPrev" title="Previous  [←]" aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button id="btnNext" class="primary" title="Next  [→ / Space]" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+      <button id="btnFull" title="Full screen  [F]" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<div id="overview"><h2>All slides <small>Click a slide · <kbd>Esc</kbd> to close</small></h2><div class="ov-grid" id="ovGrid"></div></div>
+<div class="modal" id="creditsModal"><div class="modal-box"><h3>Image credits &amp; licences <button class="btn line" id="closeCredits">Close ✕</button></h3><p style="font-size:17px;color:var(--ink-3);margin:0 0 14px">All product photographs are from Wikimedia Commons and are used under the licences listed (the HX711 picture is an original illustration because no freely licensed photo was available). Images were resized/cropped for the presentation. All diagrams, the 3D model and the simulation are original work created for this presentation.</p><table id="creditsTable"></table></div></div>
+<div id="toast"></div>
+</main>
+</div>
+
+<script src="assets/vendor/three.bundle.min.js"></script>
+<script src="js/credits.js"></script>
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/oled.js"></script>
+<script src="js/model3d.js"></script>
+<script src="js/viewer.js"></script>
+<script src="js/simulation.js"></script>
+<script src="js/diagrams.js"></script>
+<script src="js/wiring.js"></script>
+<script src="js/slides-extra.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
