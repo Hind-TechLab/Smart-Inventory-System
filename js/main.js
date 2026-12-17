@@ -50,6 +50,8 @@
     if (hooks[titleOf(i)] && hooks[titleOf(i)].enter) hooks[titleOf(i)].enter();
     $$(".ov-item").forEach((b, k) => b.classList.toggle("current", k === i));
     document.title = `${String(i + 1).padStart(2, "0")} · ${titleOf(i)} — Smart Inventory System`;
+    stage.classList.toggle("on-cover", i === 0);
+    if (App.i18n) App.i18n.updateTitle();
   }
   App.go = go;
   const next = () => go(cur + 1), prev = () => go(cur - 1);
@@ -101,6 +103,7 @@
       case "Home": e.preventDefault(); go(0); break;
       case "End": e.preventDefault(); go(N - 1); break;
       case "f": case "F": e.preventDefault(); toggleFull(); break;
+      case "l": case "L": if (App.i18n) { e.preventDefault(); App.i18n.toggle(); } break;
       case "o": case "O": toggleOverview(); break;
       case "Escape":
         if (modalOpen) $("#creditsModal").classList.remove("open");

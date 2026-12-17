@@ -19,6 +19,11 @@
   <div class="cover-3d viewer-host" data-viewer="cover" style="background:transparent;border:0;border-radius:0">
     <div class="loading3d">Loading 3D model…</div>
   </div>
+  <div class="cover-logos rv" style="--d:0" data-i18n-skip>
+    <img src="assets/img/logos/shinas-vocational-college.png" alt="Shinas Vocational College logo">
+    <i></i>
+    <img src="assets/img/logos/ministry-of-labour-oman.png" alt="Ministry of Labour, Sultanate of Oman logo">
+  </div>
   <div class="cover-txt">
     <div class="inst rv" style="--d:0"><i></i>Shinas Vocational College · Department of Electronics</div>
     <h1 class="rv" style="--d:1">IoT-Based <span class="hl">Smart Inventory</span> Management System</h1>
@@ -594,6 +599,19 @@
   </div>
 </section>
 
+<!-- top bar: institutional logos + language switcher (on every slide) -->
+<div id="topbar">
+  <div class="tb-logos" data-i18n-skip>
+    <img src="assets/img/logos/shinas-vocational-college.png" alt="Shinas Vocational College">
+    <i></i>
+    <img src="assets/img/logos/ministry-of-labour-oman.png" alt="Ministry of Labour, Sultanate of Oman">
+  </div>
+  <div class="lang-switch" role="group" aria-label="Language" data-i18n-skip>
+    <button type="button" data-lang="ar" lang="ar" dir="rtl" title="عرض العرض باللغة العربية  [L]">العربية</button>
+    <button type="button" data-lang="en" lang="en" dir="ltr" title="Show the presentation in English  [L]">English</button>
+  </div>
+</div>
+
 <!-- chrome -->
 <div id="chrome">
   <div class="bar">
@@ -620,6 +638,12 @@
 <div id="toast"></div>
 </main>
 </div>
+<div id="rotateHint" role="note">
+  <span aria-hidden="true">⟳</span>
+  <span class="only-en">Rotate your phone to landscape for the best view.</span>
+  <span class="only-ar" lang="ar" dir="rtl">أدِر هاتفك إلى الوضع الأفقي لأفضل عرض.</span>
+  <button type="button" onclick="this.parentNode.classList.add('hide')"><span class="only-en">OK</span><span class="only-ar">حسنًا</span></button>
+</div>
 
 <script src="assets/vendor/three.bundle.min.js"></script>
 <script src="js/credits.js"></script>
@@ -633,5 +657,7 @@
 <script src="js/wiring.js"></script>
 <script src="js/slides-extra.js"></script>
 <script src="js/main.js"></script>
+<script src="js/i18n-ar.js"></script>
+<script src="js/i18n.js"></script>
 </body>
 </html>

@@ -5,6 +5,8 @@ Shinas Vocational College · Department of Electronics
 
 This is an 18-slide interactive presentation in 16:9 format, built for a large workshop screen. Its main feature is a **3D virtual prototype**: you can take potentiometers out of the acrylic bin and put them back, switch the system off and on, and watch the load-cell reading, the 128 × 64 OLED display and the simulated Wi-Fi dashboard update live.
 
+The presentation is **bilingual (English / العربية)**. Use the language switch at the top of every slide, or press **L**. Arabic uses a right-to-left layout. Changing the language keeps the current slide, the simulation, the inventory quantity and the dashboard history exactly as they are.
+
 > **Important:** this is a *proposal* presentation. The prototype has **not yet been built or tested**. Every weight, quantity, dashboard value and log entry comes from a software simulation using an *assumed* weight of 5 g per potentiometer. The real unit weight must be measured during calibration. All prices are estimates.
 
 ---
@@ -38,7 +40,9 @@ Press **F** (or the ⛶ button) to go full screen.
 | Esc | Close overview / dialog |
 | Bottom bar | Home · Overview · Previous · Next · Full screen + progress bar |
 | Swipe | Next / previous on touch screens |
+| L · العربية / English switch | Change the language (Arabic RTL / English LTR) |
 | `index.html#8` | Opens slide 8 directly |
+| `index.html?lang=ar#8` | Opens slide 8 directly in Arabic (`?lang=en` for English) |
 
 ### 3D virtual prototype (slide 8)
 - **Click a potentiometer** in the bin to take it out. **Click one on the mat** to return it.
@@ -92,11 +96,17 @@ js/wiring.js               Fritzing-style wiring diagram, generated from pin tab
 js/slides-extra.js         problem, idea, components, principle, cost, capacity
 js/main.js                 navigation, keyboard, full screen, overview
 js/credits.js              photo credits (shown on slide 18)
+js/i18n.js                 language switch: translates the page in place, RTL/LTR
+js/i18n-ar.js              Arabic dictionary (exact texts + patterns for live values)
 assets/vendor/             Three.js bundle (MIT licence)
-assets/fonts/              Inter and JetBrains Mono (SIL OFL 1.1)
+assets/fonts/              Inter, JetBrains Mono, IBM Plex Sans Arabic (SIL OFL 1.1)
+assets/img/logos/          institutional logos (transparent PNG)
 assets/img/components/     product photographs (see CREDITS.md)
 tools/three-entry.js       esbuild entry used to create the Three.js bundle
 ```
+
+### Editing the Arabic text
+All Arabic text lives in `js/i18n-ar.js`. Each entry maps the exact English text (as it appears on the slide) to its Arabic version; live values such as "Removed 3 pcs" are handled by the patterns at the end of the file. The OLED screen (slide 8) and the silkscreen/labels printed on the 3D hardware stay in English, as on the real device.
 
 ### Replacing a photo
 Put your own photo at `assets/img/components/<key>.jpg` (the HX711 currently uses an original illustration, `hx711.svg`; to use a photo instead, save it as `hx711.jpg` and remove the `.svg` exception in `js/data.js`). The keys are `esp32, loadcell, hx711, oled, pot, powerbank, breadboard, jumper, acrylic, spacers`. Then update the matching entry in `js/credits.js`.
@@ -104,7 +114,8 @@ Put your own photo at `assets/img/components/<key>.jpg` (the HX711 currently use
 ## 6. Credits and licences
 - Product photographs: Wikimedia Commons contributors under free licences. Authors, licences and links are listed in [CREDITS.md](CREDITS.md) and inside the presentation (slide 18 → *View image credits*).
 - [Three.js](https://threejs.org): MIT licence (`assets/vendor/THREE-LICENSE.txt`).
-- Inter and JetBrains Mono fonts: SIL Open Font License 1.1 (`assets/fonts/`).
+- Inter, JetBrains Mono and IBM Plex Sans Arabic fonts: SIL Open Font License 1.1 (`assets/fonts/`).
+- Logos of Shinas Vocational College and the Ministry of Labour, Sultanate of Oman: property of those institutions, used to identify the project. The PNG files were cut out of the supplied logo image, upscaled and given a transparent background; their design, colours and text were not changed. If the institutions provide official high-resolution or vector logos, replace `assets/img/logos/shinas-vocational-college.png` and `assets/img/logos/ministry-of-labour-oman.png` with them (same file names).
 - Original reference project: [Charan-Tj/SmartShelf-ESP32](https://github.com/Charan-Tj/SmartShelf-ESP32). Adapted here to a single load cell, ESP32 GPIO 32/33, an SSD1306 I²C OLED and a measured potentiometer weight.
 
 All diagrams, 3D models and illustrations in this presentation are original work created for it.

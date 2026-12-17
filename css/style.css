@@ -12,6 +12,17 @@
 @font-face { font-family: "JetBrains Mono"; font-weight: 400; font-display: swap; src: url("../assets/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "JetBrains Mono"; font-weight: 700; font-display: swap; src: url("../assets/fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2"); }
 
+/* Arabic: IBM Plex Sans Arabic, registered under the same family names with an
+   Arabic-only unicode-range, so every element and SVG label that asks for
+   "Inter" or "JetBrains Mono" renders Arabic text with it automatically. */
+@font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("../assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2"); unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC; }
+@font-face { font-family: "Inter"; font-weight: 500; font-display: swap; src: url("../assets/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2") format("woff2"); unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC; }
+@font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("../assets/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2"); unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC; }
+@font-face { font-family: "Inter"; font-weight: 700; font-display: swap; src: url("../assets/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2") format("woff2"); unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC; }
+@font-face { font-family: "Inter"; font-weight: 800; font-display: swap; src: url("../assets/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2") format("woff2"); unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC; }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; font-display: swap; src: url("../assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2"); unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC; }
+@font-face { font-family: "JetBrains Mono"; font-weight: 700; font-display: swap; src: url("../assets/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2") format("woff2"); unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC; }
+
 :root {
   --navy-950: #06142b;
   --navy-900: #0a1f3d;
@@ -699,3 +710,95 @@ h1, h2, h3 { margin: 0; color: var(--navy-900); letter-spacing: -.02em; }
 @media (prefers-reduced-motion: reduce) {
   .slide, .slide .rv { transition: none !important; animation: none !important; opacity: 1; transform: none; }
 }
+
+/* ==========================================================================
+   Top bar: institutional logos + language switcher (all slides)
+   ========================================================================== */
+#topbar {
+  position: absolute; top: 16px; inset-inline-end: 40px; z-index: 30;
+  display: flex; align-items: center; gap: 12px;
+}
+.tb-logos, .lang-switch {
+  height: 60px; box-sizing: border-box; display: flex; align-items: center;
+  background: rgba(255, 255, 255, .96); border: 1px solid rgba(15, 45, 87, .12);
+  border-radius: 16px; box-shadow: 0 6px 18px rgba(10, 31, 61, .10);
+  direction: ltr;               /* keep the official order of the logos */
+}
+.tb-logos { gap: 14px; padding: 5px 16px; }
+.tb-logos img { height: 48px; width: auto; display: block; }
+.tb-logos i { width: 1px; height: 36px; background: rgba(15, 45, 87, .16); display: block; }
+#stage.on-cover .tb-logos { display: none; }   /* the cover shows the large version */
+.lang-switch { padding: 5px; gap: 4px; }
+.lang-switch button {
+  height: 48px; padding: 0 18px; border: 0; border-radius: 11px; cursor: pointer;
+  background: transparent; color: var(--ink-3); font: 700 18px "Inter", sans-serif;
+  transition: background .25s var(--ease), color .25s var(--ease);
+}
+.lang-switch button[lang="ar"] { font-size: 19px; letter-spacing: 0; }
+.lang-switch button:hover { color: var(--navy-900); background: rgba(34, 211, 238, .12); }
+.lang-switch button.on { background: var(--navy-900); color: #fff; box-shadow: 0 4px 10px rgba(10, 31, 61, .25); }
+#stage.dark-slide .lang-switch { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .2); box-shadow: none; }
+#stage.dark-slide .lang-switch button { color: #cfe2f7; }
+#stage.dark-slide .lang-switch button.on { background: var(--cyan-500); color: var(--navy-950); }
+
+/* cover: large official logos on a white plaque */
+.cover-logos {
+  position: absolute; top: 44px; left: 110px; z-index: 4;
+  display: flex; align-items: center; gap: 30px; direction: ltr;
+  padding: 14px 32px; border-radius: 22px; background: #fff;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 255, 255, .6);
+}
+.cover-logos img { height: 112px; width: auto; display: block; }
+.cover-logos i { width: 1.5px; height: 84px; background: rgba(15, 45, 87, .18); display: block; }
+.cover-txt { top: 222px; }
+.cover-txt .inst { margin-bottom: 34px; }
+
+/* ==========================================================================
+   Arabic / RTL
+   ========================================================================== */
+html[lang="ar"] body, html[lang="ar"] button, html[lang="ar"] input { font-family: "Inter", system-ui, sans-serif; }
+html[lang="ar"] #stage * { letter-spacing: 0 !important; }      /* never break Arabic letter joining */
+html[lang="ar"] .slide { line-height: 1.55; }
+html[lang="ar"] .s-title, html[lang="ar"] .cover-txt h1 { line-height: 1.25; }
+html[lang="ar"] .cover-txt h1 { font-size: 74px; }
+html[lang="ar"] .kicker { font-size: 21px; }
+/* diagrams, the 3D viewer, the OLED and the wiring keep their engineering (left-to-right) geometry */
+#stage svg, .viewer-host, canvas, .oled, #oledPanel { direction: ltr; }
+#stage svg text { unicode-bidi: plaintext; }
+html[dir="rtl"] .cover-txt { left: auto; right: 110px; }
+html[dir="rtl"] .cover-logos { left: auto; right: 110px; }
+html[dir="rtl"] .cover-status { left: auto; right: 110px; }
+html[dir="rtl"] .cover-hint { right: auto; left: 120px; }
+html[dir="rtl"] .cover-3d.viewer-host { right: auto; left: -60px; }
+html[dir="rtl"] .progress-fill { inset: 0 0 0 auto; background: linear-gradient(270deg, var(--navy-700), var(--cyan-400)); }
+html[dir="rtl"] .progress-count { direction: ltr; text-align: left; }
+html[dir="rtl"] #btnPrev svg, html[dir="rtl"] #btnNext svg { transform: scaleX(-1); }
+html[dir="rtl"] .slide { transform: translateX(-60px); }
+html[dir="rtl"] .slide.past { transform: translateX(60px); }
+html[dir="rtl"] .slide.active { transform: none; }
+
+/* ==========================================================================
+   Small screens: suggest landscape on phones held upright
+   ========================================================================== */
+#rotateHint { display: none; }
+@media (orientation: portrait) and (max-width: 820px) {
+  #rotateHint {
+    display: flex; position: fixed; left: 12px; right: 12px; bottom: 14px; z-index: 100;
+    align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px;
+    background: rgba(10, 31, 61, .94); color: #fff; font: 600 14px/1.35 "Inter", sans-serif;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+  }
+  #rotateHint.hide { display: none; }
+  #rotateHint button { margin-inline-start: auto; border: 0; background: rgba(255,255,255,.14); color: #fff; border-radius: 9px; padding: 8px 12px; font: 700 13px "Inter", sans-serif; }
+}
+html[lang="ar"] .only-en, html:not([lang="ar"]) .only-ar { display: none; }
+/* RTL: unit labels sit on the other side of their numbers; formula cells stay LTR */
+html[dir="rtl"] .scale-viz .cell .val small, html[dir="rtl"] .kpi .v small, html[dir="rtl"] .tile .v small,
+html[dir="rtl"] .total .v small, html[dir="rtl"] .wp-big .val small, html[dir="rtl"] #wpQ .val small, html[dir="rtl"] #wpW .val small { margin-left: 0; margin-right: 8px; }
+html[dir="rtl"] .ex-table td.m { direction: ltr; unicode-bidi: isolate; }
+html[dir="rtl"] td.num { unicode-bidi: plaintext; }
+html[dir="rtl"] .ex-table td.m { text-align: right; }
+html[lang="ar"] .slide[data-title="Circuit Diagram"] .note, html[lang="ar"] .slide[data-title="Wiring Diagram"] .note { font-size: 15px !important; line-height: 1.45 !important; }
+html[dir="rtl"] #stage input[type="range"] { direction: ltr; }
+html[lang="ar"] .slide[data-title="Circuit Diagram"], html[lang="ar"] .slide[data-title="Wiring Diagram"], html[lang="ar"] .slide[data-title="Interactive Simulation"] { line-height: 1.35; }
+html[dir="rtl"] .viewer-host * { direction: rtl; }

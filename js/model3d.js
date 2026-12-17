@@ -187,12 +187,24 @@
       x.fillStyle = "rgba(10,31,61,.85)"; x.font = '800 54px "Inter"'; x.textAlign = "center"; x.textBaseline = "middle";
       x.fillText("SMART INVENTORY", w / 2, h / 2);
     });
-    const mat2Tex = canvasTex(512, 512, (x, w, h) => {
+    // the mat label follows the presentation language (see js/i18n.js)
+    const drawMat = (x, w, h) => {
+      const ar = document.documentElement.lang === "ar";
       x.fillStyle = "#26496f"; x.fillRect(0, 0, w, h);
       x.strokeStyle = "rgba(255,255,255,.08)"; x.lineWidth = 2;
       for (let i = 0; i <= 16; i++) { x.beginPath(); x.moveTo(i * 32, 0); x.lineTo(i * 32, h); x.stroke(); x.beginPath(); x.moveTo(0, i * 32); x.lineTo(w, i * 32); x.stroke(); }
-      x.fillStyle = "rgba(255,255,255,.75)"; x.font = '700 26px "Inter"'; x.fillText("REMOVED PARTS", 22, 44);
-      x.font = '500 18px "Inter"'; x.fillText("click a part to return it to the bin", 22, 74);
+      x.save(); x.fillStyle = "rgba(255,255,255,.75)"; x.textBaseline = "alphabetic";
+      if (ar) { x.direction = "rtl"; x.textAlign = "right"; }
+      const X = ar ? w - 22 : 22;
+      x.font = '700 26px "Inter"'; x.fillText(ar ? "القطع المسحوبة" : "REMOVED PARTS", X, 44);
+      x.font = '500 18px "Inter"'; x.fillText(ar ? "انقر على قطعة لإعادتها إلى الصندوق" : "click a part to return it to the bin", X, 74);
+      x.restore();
+    };
+    const mat2Tex = canvasTex(512, 512, drawMat);
+    document.addEventListener("langchange", () => {
+      const redraw = () => { const c = mat2Tex.canvas; drawMat(c.getContext("2d"), c.width, c.height); mat2Tex.needsUpdate = true; };
+      redraw();
+      if (document.fonts) document.fonts.load('700 26px "Inter"', "القطع").then(redraw, () => {});
     });
 
     const PCB = {

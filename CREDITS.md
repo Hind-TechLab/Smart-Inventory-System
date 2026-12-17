@@ -18,5 +18,6 @@ Product photographs on slide 5 (all except the HX711, which is an original illus
 Other assets:
 
 - Three.js: MIT licence (`assets/vendor/THREE-LICENSE.txt`).
-- Inter and JetBrains Mono fonts: SIL Open Font License 1.1 (`assets/fonts/`).
+- Inter, JetBrains Mono and IBM Plex Sans Arabic fonts: SIL Open Font License 1.1 (`assets/fonts/`).
+- Logos of Shinas Vocational College and the Ministry of Labour, Sultanate of Oman (`assets/img/logos/`): property of those institutions. Prepared from the logo image supplied by the project team (separated, upscaled, transparent background; design, colours and text unchanged).
 - All diagrams, 3D models, the OLED renderer and illustrations are original work created for this presentation.
